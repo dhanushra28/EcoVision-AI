@@ -83,11 +83,13 @@ export default function BackendStatusCard({
             <span>
               {healthData?.model_loaded
                 ? "MobileNetV3 Ready"
-                : "Not Loaded (Milestone 0)"}
+                : "Model Not Loaded"}
             </span>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Real inference enables after Milestone 1 training
+            {healthData?.model_loaded
+              ? "Trained 6-class PyTorch checkpoint active"
+              : "Awaiting backend checkpoint readiness"}
           </p>
         </div>
 

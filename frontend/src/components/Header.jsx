@@ -17,7 +17,7 @@ export default function Header({ apiStatus }) {
                 EcoVision AI
               </span>
               <span className="rounded-full border border-eco-200 bg-eco-50 px-2 py-0.5 text-[11px] font-medium text-eco-700">
-                Milestone 0
+                v1 • MobileNetV3
               </span>
             </div>
             <p className="text-xs text-slate-500">

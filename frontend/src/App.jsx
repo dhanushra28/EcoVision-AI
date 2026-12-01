@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Header from "./components/Header";
 import BackendStatusCard from "./components/BackendStatusCard";
-import UploadPlaceholderCard from "./components/UploadPlaceholderCard";
+import WasteClassifierWorkspace from "./components/WasteClassifierWorkspace";
 import CategoryGrid from "./components/CategoryGrid";
 import MilestoneRoadmap from "./components/MilestoneRoadmap";
 
@@ -59,16 +59,21 @@ export default function App() {
         <section className="animate-fade-up rounded-2xl border border-slate-200 bg-white px-6 py-7 shadow-sm sm:px-8">
           <div className="max-w-2xl">
             <span className="inline-flex items-center rounded-full border border-eco-200 bg-eco-50 px-3 py-1 text-xs font-medium text-eco-700">
-              Transfer Learning • MobileNetV3 • FastAPI
+              MobileNetV3-Large • FastAPI • PyTorch
             </span>
             <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
               Automated Waste Sorting Powered by Computer Vision
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-              EcoVision AI is a full-stack machine learning platform built to classify waste images across six recyclable and organic categories. Milestone 0 establishes the clean API contract, frontend workspace, and repository architecture.
+              EcoVision AI classifies uploaded waste images across six categories—Cardboard, Glass, Metal, Paper, Plastic, and Trash / Other—using a trained PyTorch MobileNetV3 model and real-time probability diagnostics.
             </p>
           </div>
         </section>
+
+        <WasteClassifierWorkspace
+          apiBaseUrl={API_BASE_URL}
+          isModelReady={Boolean(healthData?.model_loaded)}
+        />
 
         <BackendStatusCard
           apiBaseUrl={API_BASE_URL}
@@ -80,8 +85,6 @@ export default function App() {
           onRefresh={checkBackendHealth}
         />
 
-        <UploadPlaceholderCard />
-
         <CategoryGrid activeCategories={healthData?.supported_categories} />
 
         <MilestoneRoadmap />
@@ -89,8 +92,8 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white/80 py-5">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:px-6 lg:px-8">
-          <span>EcoVision AI — Milestone 0 Foundation</span>
-          <span>React + Vite + Tailwind CSS • FastAPI + PyTorch</span>
+          <span>EcoVision AI — Six-Class Waste Classifier</span>
+          <span>React + Vite + Tailwind CSS + Recharts • FastAPI + PyTorch</span>
         </div>
       </footer>
     </div>

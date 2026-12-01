@@ -24,7 +24,9 @@ export default function CategoryGrid({ activeCategories }) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {WASTE_CATEGORIES.map((category) => {
-          const confirmedByApi = backendCategories?.has(category.id);
+          const confirmedByApi =
+            backendCategories?.has(category.id) ||
+            backendCategories?.has(category.name.toLowerCase());
           return (
             <article
               key={category.id}
