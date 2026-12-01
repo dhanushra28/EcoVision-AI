@@ -15,6 +15,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from torchvision import transforms
 from torchvision.models import mobilenet_v3_large
 
+from app.services.model_provisioning import ensure_model_artifacts
+
 logger = logging.getLogger(__name__)
 
 SUPPORTED_ARCHITECTURE = "mobilenet_v3_large"
@@ -54,12 +56,20 @@ class WasteInferenceService:
         model_config_path: Path,
         max_upload_bytes: int = 10 * 1024 * 1024,
         prefer_gpu: bool = True,
+        model_download_url: str = "",
+        model_archive_url: str = "",
+        model_sha256: str = "",
+        model_auth_token: str = "",
     ) -> None:
         self.model_path = Path(model_path)
         self.class_names_path = Path(class_names_path)
         self.model_config_path = Path(model_config_path)
         self.max_upload_bytes = max_upload_bytes
         self.prefer_gpu = prefer_gpu
+        self.model_download_url = model_download_url
+        self.model_archive_url = model_archive_url
+        self.model_sha256 = model_sha256
+        self.model_auth_token = model_auth_token
 
         self.model: nn.Module | None = None
         self.device: torch.device = self._resolve_device()
@@ -86,8 +96,15 @@ class WasteInferenceService:
         return torch.device("cpu")
 
     def load(self) -> None:
-        """Load checkpoint weights with weights_only=True and verify artifact consistency."""
+        """Provision if configured, load weights with weights_only=True, and verify artifacts."""
         try:
+            ensure_model_artifacts(
+                model_path=self.model_path,
+                model_download_url=self.model_download_url,
+                model_archive_url=self.model_archive_url,
+                expected_sha256=self.model_sha256,
+                auth_token=self.model_auth_token,
+            )
             if not self.model_path.is_file():
                 raise FileNotFoundError(f"Model weights not found at {self.model_path}")
 

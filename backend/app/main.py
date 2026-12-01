@@ -20,6 +20,10 @@ async def lifespan(application: FastAPI):
         model_config_path=settings.model_config_path,
         max_upload_bytes=settings.max_upload_bytes,
         prefer_gpu=settings.prefer_gpu,
+        model_download_url=settings.model_download_url,
+        model_archive_url=settings.model_archive_url,
+        model_sha256=settings.model_sha256,
+        model_auth_token=settings.model_auth_token,
     )
     service.load()
     application.state.inference_service = service

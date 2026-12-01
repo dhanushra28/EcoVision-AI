@@ -70,6 +70,10 @@ class Settings:
     )
     max_upload_bytes: int = max(1, int(os.getenv("MAX_UPLOAD_MB", "10"))) * 1024 * 1024
     prefer_gpu: bool = os.getenv("PREFER_GPU", "true").strip().lower() == "true"
+    model_download_url: str = os.getenv("MODEL_DOWNLOAD_URL", "").strip()
+    model_archive_url: str = os.getenv("MODEL_ARCHIVE_URL", "").strip()
+    model_sha256: str = os.getenv("MODEL_SHA256", "").strip()
+    model_auth_token: str = os.getenv("MODEL_AUTH_TOKEN", "").strip()
 
 
 settings = Settings()

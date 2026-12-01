@@ -12,18 +12,20 @@ Build **EcoVision AI**, a production-minded full-stack machine learning web appl
 - **Model Training:** Kaggle Notebooks (CUDA GPU)
   - **v1 Primary Dataset:** Original **TrashNet** (`garythung/trashnet`, verified **MIT License**, 2,527 raw images; 2,521 after excluding 3 cross-class duplicate pairs)
   - **v2 Organic Expansion Candidate:** **RealWaste** (UCI ID 908, verified **CC BY 4.0** on UCI ML Repository)
-- **Backend:** Python (`3.12.9` local `.venv`), FastAPI (`0.165.0`), Uvicorn (`0.55.0`), Pydantic (`2.14.4`), PyTorch CPU (`2.15.0`), Torchvision (`0.29.2`), Pillow (`12.3.0`), python-multipart (`0.0.34`)
+- **Backend:** Python (`3.11.11` target in `backend/runtime.txt`; `3.12.9` local `.venv`), FastAPI (`0.165.0`), Uvicorn (`0.55.0`), Pydantic (`2.14.4`), PyTorch CPU (`2.15.0`), Torchvision (`0.29.2`), Pillow (`12.3.0`), python-multipart (`0.0.34`)
 - **Frontend:** React (`^18.3.1`), Vite (`7.3.8`), JavaScript, Tailwind CSS (`^3.4.17`), Recharts, Lucide React (`^0.468.0`)
 - **Demonstration:** Gradio (`5.50.0` in standalone `gradio_demo/.venv`)
-- **Deployment Targets:** Vercel (frontend), Render or suitable free Python hosting platform (backend)
+- **Deployment Targets:** Vercel (`frontend/vercel.json`) and Render (`render.yaml`)
 
 ---
 
 ## 3. GitHub Repository & Artifact Locations
 - **GitHub Repository:** <https://github.com/dhanushra28/EcoVision-AI>
-- **Branch & Initial Verified Commit:** `main` @ `2c17e24185fb9cb3587d0acd59f8482f794fc6d8` (`47` tracked project files; Milestones 3–4 changes & `PROJECT_STATE.md` updates ready locally for commit)
+- **Branch:** `main`
+  - Initial commit (Milestones 0–2): `2c17e24185fb9cb3587d0acd59f8482f794fc6d8`
+  - Milestones 3–4 commit: `5f2b004` (`24` files pushed to `origin/main`)
 - **Local Exported Model Artifacts (gitignored via `ml/models/*`):** `ml/models/ecovision_export/`
-  - `best_model.pth` (`17,046,729` bytes)
+  - `best_model.pth` (`17,046,729` bytes, SHA-256: `d002873f43a9c6af0db3eb23529a085f659cd121cef5811ba49ae3f62ab03e62`)
   - `class_names.json` (`426` bytes)
   - `model_config.json` (`238` bytes)
   - `evaluation_metrics.json` (`2,657` bytes)
@@ -63,13 +65,16 @@ EcoVision-AI/
       services/
         __init__.py
         inference.py
+        model_provisioning.py
       schemas/
         __init__.py
         health.py
         predict.py
     requirements.txt
+    runtime.txt
     .env.example
   frontend/
+    vercel.json
     src/
       App.jsx
       data/
@@ -87,6 +92,8 @@ EcoVision-AI/
   docs/
     DATASET_RESEARCH.md
     DATASET_PLAN.md
+    DEPLOYMENT.md
+  render.yaml
   README.md
   PROJECT_STATE.md
   .gitignore
@@ -95,62 +102,48 @@ EcoVision-AI/
 ---
 
 ## 5. Completed Milestones
-- **Milestone 0 — Project Initialization:**
-  - Inspected local environment (`Git 2.52.0`, `Python 3.12.9`, `Node.js v24.13.0`, `npm 11.6.2`).
-  - Initialized Git repository on `main`, created `.gitignore`, `README.md`, `PROJECT_STATE.md`, FastAPI health backend, and React + Tailwind CSS v3 frontend shell.
-- **Milestone 1 — Dataset Research:**
-  - Verified original **TrashNet** (`https://github.com/garythung/trashnet`) directly against `LICENSE` (`MIT License`), `README.md`, and `data/one-indexed-files.txt` (2,527 images across 6 classes).
-  - Verified **RealWaste** (UCI ID 908, `CC BY 4.0`, 4,752 images) as top `Organic` v2 candidate.
-  - Documented research and planning in `docs/DATASET_RESEARCH.md` and `docs/DATASET_PLAN.md`.
-- **Milestone 2 — PyTorch Training Pipeline, GitHub Push & Kaggle Model Training (Completed):**
-  - Implemented modular `ml/src/` pipeline (`preprocessing.py`, `split_data.py`, `dataset.py`, `model.py`, `train.py`, `evaluate.py`, `predict.py`) and 18-section Kaggle notebook `ml/notebooks/ecovision_training.ipynb`.
-  - Pushed initial commit `2c17e24185fb9cb3587d0acd59f8482f794fc6d8` (`47` files) to `https://github.com/dhanushra28/EcoVision-AI` on `main`.
-  - Executed training in Kaggle on CUDA GPU across 20 epochs (`8` `Stage1_Head` + `12` `Stage2_FineTune`), selecting best checkpoint at **Epoch 20** (`val_macro_f1 = 0.9268`, `val_acc = 0.9259`, `val_loss = 0.2306`).
-  - Verified 6 exported artifacts + `split_manifest.json` locally in `ml/models/ecovision_export/` with matching class order (`cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash`).
-- **Milestone 3 — FastAPI Inference Integration (Completed & Verified):**
-  - Updated `backend/requirements.txt` and installed `torch==2.15.0`, `torchvision==0.29.2`, `pillow==12.3.0`, and `python-multipart==0.0.34` into `backend/.venv`.
-  - Implemented `backend/app/services/inference.py` (`WasteInferenceService`) loading `best_model.pth` with `weights_only=True`, matching `224 × 224` deterministic resize and ImageNet normalization.
-  - Exposed `POST /api/predict` (`backend/app/routes/predict.py`), integrated live `model_loaded` state into `GET /api/health`, and verified JPEG/PNG inference plus HTTP `400`/`413`/`415`/`503` error handling against live Uvicorn.
-- **Milestone 4 — Frontend Classification UI & Standalone Gradio Demo (Completed & Verified):**
-  - Installed `recharts` in `frontend/` (`170` total audited packages, `0` vulnerabilities).
-  - Aligned `frontend/src/data/categories.js` (`cardboard`, `glass`, `metal`, `paper`, `plastic`, `trash` → `Trash / Other`) and `MilestoneRoadmap.jsx` / `Header.jsx` / `BackendStatusCard.jsx` / `CategoryGrid.jsx` with the trained v1 model.
-  - Implemented `frontend/src/components/WasteClassifierWorkspace.jsx` supporting drag-and-drop, file selection, MIME/size validation, image preview, loading spinner, API error handling, real `POST /api/predict` integration, predicted category sorting guidance, all-six probability list, and a responsive Recharts horizontal bar chart.
-  - Built standalone Gradio demo (`gradio_demo/app.py`, `gradio_demo/requirements.txt`, `gradio_demo/README.md`) loading `best_model.pth` (`weights_only=True`) with identical `224 × 224` ImageNet preprocessing (`GradioWastePredictor`), `gr.Blocks` soft green theme, and 6-class `gr.Label` output.
+- **Milestone 0 — Project Initialization:** Git repository, `.gitignore`, FastAPI health service, and React + Tailwind CSS v3 shell.
+- **Milestone 1 — Dataset Research:** Verified original TrashNet (`MIT License`, 2,527 images) and RealWaste (`CC BY 4.0`) in `docs/DATASET_RESEARCH.md` and `docs/DATASET_PLAN.md`.
+- **Milestone 2 — PyTorch Training Pipeline, GitHub Push & Kaggle Training:** Implemented `ml/src/` + `ml/notebooks/ecovision_training.ipynb`, trained on Kaggle CUDA (`89.18%` test accuracy, `0.8837` Macro-F1, `0.80` `Trash / Other` recall across `379` test samples).
+- **Milestone 3 — FastAPI Inference Integration:** Implemented `backend/app/services/inference.py` (`weights_only=True`, `224 × 224` ImageNet norm), `POST /api/predict`, and live `model_loaded` health readiness.
+- **Milestone 4 — Frontend Classification UI & Gradio Demo:** Installed `recharts`, built `WasteClassifierWorkspace.jsx` connected to `POST /api/predict`, and built standalone `gradio_demo/app.py`.
+- **Milestone 5 (Part 1 — GitHub Sync & Deployment Configurations Prepared & Verified Locally):**
+  - Committed and pushed Milestones 3–4 (`5f2b004`) to `origin/main`.
+  - Created Render Blueprint (`render.yaml` with CPU PyTorch build and Python `3.11.11`), `backend/runtime.txt`, and `frontend/vercel.json` (Vite SPA rewrite + security headers).
+  - Implemented `backend/app/services/model_provisioning.py` (`ensure_model_artifacts`) supporting HTTPS-only `MODEL_DOWNLOAD_URL` / `MODEL_ARCHIVE_URL`, SHA-256 checksum verification (`MODEL_SHA256`), Zip-Slip-safe extraction, and optional `MODEL_AUTH_TOKEN`.
+  - Documented full deployment steps in `docs/DEPLOYMENT.md`.
 
-### Verified Milestone 4 Test Results
-- **Frontend Production Build (`npm --prefix frontend run build`):** Passed cleanly in `12.30s` (`vite v7.3.8`, `2,197` modules transformed; generated `dist/index.html`, CSS, and JS bundles).
-- **Gradio Inference & Server Smoke Test (`gradio_demo/.venv` with `gradio==5.50.0`):**
-  - `predict(None)` returned empty scores and prompt message cleanly.
-  - `predict(sample_1.jpg)` returned `Cardboard: 0.9999994039535522` and all 6 sorted class probabilities summing to `1.0` (exact match with FastAPI `/api/predict`).
-  - `predict(sample_2.png)` returned `Cardboard: 0.9994995594024658` and all 6 sorted class probabilities summing to `1.0` (exact match with FastAPI `/api/predict`).
-  - `gr.Blocks` server launched cleanly and returned HTTP `200` on `http://127.0.0.1:7861/`.
+### Verified Milestone 5 Local Checks
+- `frontend/vercel.json`, `backend/runtime.txt` (`python-3.11.11`), and `render.yaml` (via `PyYAML` `yaml.safe_load`) validated cleanly.
+- `best_model.pth` SHA-256 confirmed: `d002873f43a9c6af0db3eb23529a085f659cd121cef5811ba49ae3f62ab03e62`.
+- `model_provisioning.py` local test suite verified: non-HTTPS rejection, direct `MODEL_DOWNLOAD_URL` + SHA-256 verification, tampered SHA-256 rejection, and `MODEL_ARCHIVE_URL` extraction + `WasteInferenceService` prediction (`Cardboard 0.9999994039535522`).
+- Post-edit regression tests passed: `verify_milestone3.py` (all `/api/health`, `/api/predict`, and `400`/`413`/`415`/`503` checks) and `npm --prefix frontend run build` (`vite v7.3.8`, `13.12s`).
 
 ---
 
 ## 6. Current Development Status
-- **Active Phase:** Milestone 4 is **completed and verified**. Next pending phase is **Milestone 5 — Production Deployment (Vercel + Render)** (not yet started).
-- **Local Commits Pending Push:** Milestones 3 and 4 backend/frontend/Gradio/doc changes exist locally and are ready to commit and push to GitHub before Milestone 5 deployment.
-- **Deployment Note (Render / Model Artifact Provisioning):** Since `ml/models/*` and `*.pth` are gitignored, Render deployment in Milestone 5 will require a model artifact provisioning strategy (e.g., downloading `best_model.pth` from Hugging Face Hub / GitHub Release at build or startup, or attaching a persistent disk) and using CPU-only PyTorch wheels (`--extra-index-url https://download.pytorch.org/whl/cpu`) to stay within free-tier memory/disk limits.
+- **Active Phase:** Milestone 5 deployment configurations are **ready and verified locally**; live cloud deployment to **Render** and **Vercel** requires external account authorization and hosting the model weight artifact.
+- **Live Cloud Status:** Not yet deployed to Render or Vercel (no live production URLs exist yet).
 
 ---
 
-## 7. Pending Tasks
-- **Milestone 5 (Next Task — Production Deployment):**
-  - Commit and push Milestone 3 & 4 changes (`backend/`, `frontend/`, `gradio_demo/`, `PROJECT_STATE.md`) to GitHub (`https://github.com/dhanushra28/EcoVision-AI`).
-  - Add production deployment configuration (`vercel.json` / build env for frontend; Render `requirements.txt` / startup model fetch / `CORS_ORIGINS` for backend).
-  - Deploy FastAPI backend to Render (or compatible Python host) and React frontend to Vercel, then verify live end-to-end `/api/health` and `/api/predict`.
+## 7. Pending Tasks (External Account Authorization Required)
+1. Upload `best_model.pth` (or `ecovision_export.zip`) as a GitHub Release asset on `https://github.com/dhanushra28/EcoVision-AI` (never commit `.pth` to Git).
+2. Authorize and deploy the **Render** web service (`render.yaml`), setting `MODEL_DOWNLOAD_URL` (or `MODEL_ARCHIVE_URL`) and `CORS_ORIGINS`.
+3. Authorize and deploy the **Vercel** frontend (`frontend/` root directory), setting `VITE_API_BASE_URL` to the live Render URL.
+4. Update Render's `CORS_ORIGINS` with the live Vercel domain and verify live production `/api/health` and `/api/predict` end-to-end.
 
 ---
 
 ## 8. Important Technical Decisions
-1. **Frontend Bundle & No-Mock Guarantee:** `WasteClassifierWorkspace.jsx` connects strictly to `POST /api/predict` (`VITE_API_BASE_URL`) and displays explicit API/network errors without any fallback or simulated predictions.
-2. **Standalone Gradio Environment:** `gradio_demo/` maintains its own `requirements.txt` and `.venv` (gitignored via `.venv/`) so `backend/requirements.txt` remains lean for FastAPI API hosting on Render.
-3. **Preprocessing Parity:** `backend/app/services/inference.py`, `gradio_demo/app.py`, and `ml/src/predict.py` all share identical `weights_only=True` checkpoint loading, EXIF orientation handling, `224 × 224` resize, and ImageNet normalization (`mean=[0.485, 0.456, 0.406]`, `std=[0.229, 0.224, 0.225]`).
+1. **CPU-Only PyTorch on Render:** `render.yaml` installs `torch` and `torchvision` from `https://download.pytorch.org/whl/cpu` first so free-tier Render builds avoid multi-GB CUDA wheels.
+2. **SHA-256 Verified Runtime Provisioning:** `model_provisioning.py` enforces `https://` URLs and verifies `MODEL_SHA256` against `d002873f43a9c6af0db3eb23529a085f659cd121cef5811ba49ae3f62ab03e62` before loading weights with `weights_only=True`.
+3. **Zero Secrets in Git:** `MODEL_DOWNLOAD_URL`, `MODEL_AUTH_TOKEN`, `CORS_ORIGINS`, and `VITE_API_BASE_URL` are configured strictly via host environment variables (`sync: false` in `render.yaml`).
 
 ---
 
-## 9. Exact Next Steps for Continuing (Milestone 5)
-1. Review and commit Milestone 3 & 4 changes (`git status`, `git add`, `git commit`, `git push origin main`).
-2. Decide how `best_model.pth` (~16.26 MB) will be fetched in Render production (e.g., GitHub Release or Hugging Face Model Hub URL via `MODEL_DOWNLOAD_URL` on startup) without committing binaries to Git.
-3. Deploy the FastAPI backend to Render and configure `CORS_ORIGINS` with your Vercel domain.
-4. Deploy `frontend/` to Vercel with `VITE_API_BASE_URL` pointing to the Render API and verify live production classification end-to-end.
+## 9. Exact Next Steps for Continuing
+1. Create GitHub Release `v1.0.0` in `dhanushra28/EcoVision-AI` and attach `ml/models/ecovision_export/best_model.pth` (or `ecovision_export.zip`).
+2. Connect `dhanushra28/EcoVision-AI` in Render using `render.yaml` and set `MODEL_DOWNLOAD_URL` + `CORS_ORIGINS`.
+3. Connect `dhanushra28/EcoVision-AI` (`frontend/` root) in Vercel and set `VITE_API_BASE_URL`.
+4. Verify live `/api/health` (`model_loaded: true`) and test an image upload on the live Vercel URL.
