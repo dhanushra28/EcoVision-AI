@@ -1,20 +1,38 @@
 """Application configuration settings for EcoVision AI."""
 
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from ml.src.v2.taxonomy import (  # noqa: E402
+    CLASS_NAMES_V2,
+    DISPLAY_NAMES_V2,
+    HAZARDOUS_CLASSES_V2,
+)
+
 DEFAULT_MODEL_DIR: Path = PROJECT_ROOT / "ml" / "models" / "ecovision_export"
 
-WASTE_CATEGORIES: tuple[str, ...] = (
-    "Cardboard",
-    "Glass",
-    "Metal",
-    "Paper",
-    "Plastic",
-    "Trash / Other",
+# Canonical 11-category platform taxonomy sourced from ml/src/v2/taxonomy.py
+ALL_TAXONOMY_IDS: tuple[str, ...] = CLASS_NAMES_V2
+ALL_TAXONOMY_DISPLAY: dict[str, str] = DISPLAY_NAMES_V2
+HAZARDOUS_TAXONOMY_IDS: frozenset[str] = HAZARDOUS_CLASSES_V2
+
+# Active default V1 trained classes (until verified V2 checkpoint is loaded)
+V1_ACTIVE_IDS: tuple[str, ...] = (
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "trash",
+)
+WASTE_CATEGORIES: tuple[str, ...] = tuple(
+    DISPLAY_NAMES_V2[cid] for cid in V1_ACTIVE_IDS
 )
 
 

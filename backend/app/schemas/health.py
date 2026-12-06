@@ -23,8 +23,24 @@ class HealthResponse(BaseModel):
         ...,
         description="Whether a trained classification model is currently loaded.",
     )
+    model_version: str = Field(
+        default="v1",
+        description="Loaded model version identifier ('v1' for 6-class TrashNet, 'v2' when 11-class verified model loads).",
+    )
     supported_categories: list[str] = Field(
         ...,
-        description="Configured waste classification target classes.",
+        description="Human-readable categories actively supported by the loaded model.",
+    )
+    supported_category_ids: list[str] = Field(
+        default_factory=list,
+        description="Canonical IDs actively supported by the loaded model.",
+    )
+    all_categories: list[dict[str, object]] = Field(
+        default_factory=list,
+        description="Full 11-category platform taxonomy sourced from ml/src/v2/taxonomy.py.",
+    )
+    pending_category_ids: list[str] = Field(
+        default_factory=list,
+        description="Canonical IDs awaiting V2 model support.",
     )
     timestamp: str = Field(..., description="UTC ISO-8601 timestamp of the check.")

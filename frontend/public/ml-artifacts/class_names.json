@@ -1,0 +1,26 @@
+{
+  "class_names": [
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "trash"
+  ],
+  "display_names": {
+    "cardboard": "Cardboard",
+    "glass": "Glass",
+    "metal": "Metal",
+    "paper": "Paper",
+    "plastic": "Plastic",
+    "trash": "Trash / Other"
+  },
+  "index_to_class": {
+    "0": "cardboard",
+    "1": "glass",
+    "2": "metal",
+    "3": "paper",
+    "4": "plastic",
+    "5": "trash"
+  }
+}

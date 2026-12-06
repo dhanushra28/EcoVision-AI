@@ -23,7 +23,7 @@ class PredictionResponse(BaseModel):
     )
     probabilities: list[ClassProbability] = Field(
         ...,
-        description="All six classes sorted by descending probability.",
+        description="Active model classes sorted by descending probability.",
     )
     architecture: str = Field(..., description="Model architecture identifier.")
     device: str = Field(..., description="Compute device used for inference.")
